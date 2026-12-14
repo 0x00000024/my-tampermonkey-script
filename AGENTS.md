@@ -59,6 +59,15 @@ for f in */js/*.user.js; do node --check "$f"; done
 Then load the changed script on its real site (Tampermonkey, or inject it
 with Playwright at its `@run-at` time) and check the behaviour it promises.
 
+## Documentation
+
+- `README.md` follows `~/.agent-rules/standards/documentation/readme.md`
+  (non-research layout: Usage, Development, Screenshots; no Citation).
+- Update the README in the same commit as any user-visible change, per
+  `~/.agent-rules/standards/workflow/documentation.md`: add a dated News
+  entry, and refresh the script table, Screenshots or Project Structure when
+  they change. Screenshots live in `assets/`.
+
 ## Commits
 
 Conventional Commits as in `~/.agent-rules/standards/workflow/git.md`.
