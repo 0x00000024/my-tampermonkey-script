@@ -18,6 +18,8 @@ agencies out of LinkedIn job searches, and time a click on a local page.
 
 ## News
 
+- 2026-12-14: dict.cn stylesheet no longer covers the site's header, search
+  box and left menu after dict.cn's layout change.
 - 2026-12-14: Google script rewritten for Google's current grid layout: the
   whole page now stays centred on wide screens (1.1.0).
 - 2026-12-14: ChatGPT script works when logged out (new composer selector)
@@ -42,7 +44,7 @@ for new script versions.
 | Script | Runs on | What it does |
 | --- | --- | --- |
 | Google | `*.google*/search*` | Keeps the header, tabs, results and side panel centred on screens 1660 px and wider |
-| dict.cn | `*.dict.cn/*` | Centres the dictionary content and removes the left border |
+| dict.cn | `*.dict.cn/*` | Centres the dictionary content and removes the main column's left border |
 | Vocabulary.com | `*.vocabulary.com/*` | Centres definition columns; part-of-speech icons can't be selected |
 | ChatGPT | `chatgpt.com`, `chat.openai.com` | Fills in and sends the prompt from `?q=` or `?prompt=` |
 | LinkedIn | `linkedin.com/jobs/search/*` | Hides recruiting-agency jobs; moves to the next page when none are left |
@@ -118,6 +120,14 @@ commit. [AGENTS.md](AGENTS.md) has the full project rules.
 <tr>
 <td align="center">ChatGPT: <code>?prompt=</code> sent by itself</td>
 <td align="center">Vocabulary.com: centred definitions</td>
+</tr>
+<tr>
+<td width="50%"><img src="assets/dict-cn.jpg" alt="dict.cn entry for serendipity: content centred below an unobstructed header and search box"></td>
+<td width="50%"></td>
+</tr>
+<tr>
+<td align="center">dict.cn: centred, header and menu clear</td>
+<td></td>
 </tr>
 </table>
 
