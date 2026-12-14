@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Input Fields Addition for Time Setting
 // @namespace    http://tampermonkey.net/
-// @version      1.0.2
+// @version      1.1.0
 // @description  Adds input fields for time setting and a reserved use without scheduling an action.
 // @author       Ethan Yu
 // @include      file:///Users/ethan/Downloads/1.html
@@ -19,6 +19,8 @@
   const LATENCY_TEST_COUNT = 10;
   /** The button clicked at the scheduled time. */
   const APPLY_BUTTON_XPATH = "//button[contains(text(), 'Apply')]";
+  /** Accepted input: "H:MM AM" or "HH:MM PM", case-insensitive. */
+  const TIME_PATTERN = /^\s*(\d{1,2}):(\d{2})\s*(AM|PM)\s*$/i;
 
   /**
    * Logs with an ISO 8601 timestamp; the scheduled click depends on timing,
@@ -30,6 +32,24 @@
   }
 
   log('Tampermonkey script loaded: Input Fields Addition for Time Setting');
+
+  /**
+   * Parses a 12-hour time such as "9:30 PM" into 24-hour parts.
+   * @param {string} timeValue
+   * @return {?{hours: number, minutes: number}} Null when the text is not a
+   *     valid 12-hour time.
+   */
+  function parseTwelveHourTime(timeValue) {
+    const match = TIME_PATTERN.exec(timeValue);
+    if (!match) return null;
+    let hours = parseInt(match[1], 10);
+    const minutes = parseInt(match[2], 10);
+    if (hours < 1 || hours > 12 || minutes > 59) return null;
+    const isPm = match[3].toUpperCase() === 'PM';
+    if (isPm && hours < 12) hours += 12;
+    if (!isPm && hours === 12) hours = 0;
+    return {hours, minutes};
+  }
 
   /** Adds the time box and the "Set Time" button to the top-right corner. */
   function addTimeSettingElements() {
@@ -46,6 +66,11 @@
         {position: 'fixed', top: '70px', right: '10px', zIndex: 1000});
     setTimeButton.onclick = () => {
       log('Set Time button clicked. Time set to: ' + timeInput.value);
+      if (!parseTwelveHourTime(timeInput.value)) {
+        log(`Invalid time "${timeInput.value}": ` +
+            'use H:MM AM or H:MM PM, for example 9:30 PM.');
+        return;
+      }
       testConnectionAndSchedule(timeInput.value);
     };
 
@@ -78,7 +103,14 @@
           .finally(() => {
             completed++;
             if (completed === LATENCY_TEST_COUNT) {
-              const lowestDuration = Math.min(...durations);
+              // With no successful test there is no latency to subtract;
+              // Math.min() of nothing would be Infinity.
+              const lowestDuration =
+                  durations.length ? Math.min(...durations) : 0;
+              if (!durations.length) {
+                log('All connection tests failed; ' +
+                    'scheduling without a latency offset.');
+              }
               log(`Lowest connection time: ${lowestDuration} ms`);
               scheduleClick(timeValue, lowestDuration);
             }
@@ -89,20 +121,15 @@
   /**
    * Clicks the Apply button at the given time today, minus the measured
    * connection delay.
-   * @param {string} timeValue Time in "H:MM AM" / "H:MM PM" form.
+   * @param {string} timeValue Time in "H:MM AM" / "H:MM PM" form, already
+   *     validated by parseTwelveHourTime.
    * @param {number} connectionDelay Milliseconds to fire early.
    */
   function scheduleClick(timeValue, connectionDelay) {
     log('Scheduling click for time:', timeValue,
         'with additional delay:', connectionDelay, 'ms');
 
-    const [time, modifier] = timeValue.split(' ');
-    let [hours, minutes] = time.split(':');
-    hours = parseInt(hours, 10);
-    minutes = parseInt(minutes, 10);
-
-    if (modifier.toUpperCase() === 'PM' && hours < 12) hours += 12;
-    if (modifier.toUpperCase() === 'AM' && hours === 12) hours = 0;
+    const {hours, minutes} = parseTwelveHourTime(timeValue);
     log(`Converted time: ${hours}:${minutes} (24-hour format)`);
 
     const now = new Date();

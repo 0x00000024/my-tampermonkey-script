@@ -18,6 +18,9 @@ agencies out of LinkedIn job searches, and time a click on a local page.
 
 ## News
 
+- 2026-12-14: Time setting 1.1.0 rejects times without AM/PM instead of
+  failing silently, and still schedules the click when every latency test
+  fails.
 - 2026-12-14: dict.cn stylesheet no longer covers the site's header, search
   box and left menu after dict.cn's layout change.
 - 2026-12-14: Google script rewritten for Google's current grid layout: the
@@ -90,7 +93,9 @@ the same way.
   pages forward when a page has none left. Edit `AGENCY_KEYWORDS` to change
   what counts as an agency.
 - **Time setting:** open `~/Downloads/1.html`, type a time such as `9:30 PM`
-  and click **Set Time**.
+  (`H:MM AM` or `H:MM PM`) and click **Set Time**. The click fires that much
+  earlier than the set minute as the fastest of ten test requests to
+  weverse.io; check the console if nothing is scheduled.
 
 ## Development
 
