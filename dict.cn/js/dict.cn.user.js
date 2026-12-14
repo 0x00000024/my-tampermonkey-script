@@ -8,6 +8,7 @@
 // @icon         https://www.google.com/s2/favicons?domain=dict.cn
 // @grant        GM_xmlhttpRequest
 // @grant        GM_addStyle
+// @connect      raw.githubusercontent.com
 // @run-at       document-start
 // @updateURL    https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/dict.cn/js/dict.cn.user.js
 // @downloadURL  https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/dict.cn/js/dict.cn.user.js
