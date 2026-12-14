@@ -139,6 +139,7 @@ commit. [AGENTS.md](AGENTS.md) has the full project rules.
 my-tampermonkey-script/
   README.md          this file
   AGENTS.md          project rules for coding agents
+  package.json       yarn scripts: build:css, verify (sass is the only dependency)
   assets/            README teaser and screenshots
   google/            Google results layout (js/, scss/, build/stylesheets/)
   dict.cn/           dict.cn layout (js/, scss/, build/stylesheets/)
