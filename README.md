@@ -94,18 +94,15 @@ the same way.
 
 ## Development
 
-Edit a stylesheet in `<site>/scss/`, then rebuild it:
+Requires Node.js and Yarn 1 (`corepack enable` provides it).
 
 ```bash
-cd google
-npx sass@1.77.8 scss/google.scss build/stylesheets/google.css
+yarn install          # installs sass (the only dependency)
+yarn build:css        # rebuilds every build/stylesheets/*.css from scss/
+yarn verify           # checks that every *.user.js parses
 ```
 
-Check every script before committing:
-
-```bash
-for f in */js/*.user.js; do node --check "$f"; done
-```
+Edit stylesheets in `<site>/scss/` and rebuild; never edit the built CSS.
 
 Bump `@version` in any changed `.user.js`, and update this README in the same
 commit. [AGENTS.md](AGENTS.md) has the full project rules.

@@ -43,17 +43,21 @@ Sites: `google`, `dict.cn`, `vocabulary.com`, `chatgpt`, `linkedin`,
 
 ## Build
 
+Yarn 1 is the package manager (`yarn.lock`); `sass` is the only dependency.
+
 ```bash
-cd <site>
-npx sass@1.77.8 scss/<site>.scss build/stylesheets/<site>.css
+yarn install
+yarn build:css    # compile every <site>/scss/ into build/stylesheets/
 ```
+
+Add a new stylesheet to the `build:css` script in `package.json`.
 
 ## Validate
 
 There is no test framework. Before committing:
 
 ```bash
-for f in */js/*.user.js; do node --check "$f"; done
+yarn verify       # node --check on every *.user.js
 ```
 
 Then load the changed script on its real site (Tampermonkey, or inject it
