@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Input Fields Addition for Time Setting
 // @namespace    http://tampermonkey.net/
-// @version      1.0.1
+// @version      1.0.2
 // @description  Adds input fields for time setting and a reserved use without scheduling an action.
 // @author       Ethan Yu
 // @include      file:///Users/ethan/Downloads/1.html
@@ -13,11 +13,16 @@
 (function() {
     'use strict';
 
-    console.log('Tampermonkey script loaded: Input Fields Addition for Time Setting');
+    // Log with an ISO 8601 timestamp; the scheduled click depends on timing, so exact times matter.
+    function log(...args) {
+        console.log(`[${new Date().toISOString()}][Time Setting]`, ...args);
+    }
+
+    log('Tampermonkey script loaded: Input Fields Addition for Time Setting');
 
     // Function to add input elements and button for time setting
     function addTimeSettingElements() {
-        console.log('Adding time setting elements...');
+        log('Adding time setting elements...');
         const timeInput = document.createElement('input');
         timeInput.type = 'text';
         timeInput.placeholder = 'Time (HH:MM AM/PM)';
@@ -33,19 +38,19 @@
         setTimeButton.style.right = '10px';
         setTimeButton.style.zIndex = 1000;
         setTimeButton.onclick = function() {
-            console.log('Set Time button clicked. Time set to: ' + timeInput.value);
+            log('Set Time button clicked. Time set to: ' + timeInput.value);
             const timeValue = timeInput.value;
             testConnectionAndSchedule(timeValue);
         };
 
         document.body.appendChild(timeInput);
         document.body.appendChild(setTimeButton);
-        console.log('Time setting elements added to the page.');
+        log('Time setting elements added to the page.');
     }
 
     // Modified function to test connection with no-cors mode
     function testConnectionAndSchedule(timeValue) {
-        console.log('Testing connection to weverse.io...');
+        log('Testing connection to weverse.io...');
 
         const tests = 10;
         let testResults = [];
@@ -60,16 +65,16 @@
                 const end = performance.now();
                 const duration = end - start;
                 testResults.push(duration);
-                console.log(`Test ${i + 1}: ${duration} ms`);
+                log(`Test ${i + 1}: ${duration} ms`);
             })
                 .catch(error => {
-                console.log('Error testing connection:', error);
+                log('Error testing connection:', error);
             })
                 .finally(() => {
                 completedTests++;
                 if (completedTests === tests) {
                     const lowestDuration = Math.min(...testResults);
-                    console.log(`Lowest connection time: ${lowestDuration} ms`);
+                    log(`Lowest connection time: ${lowestDuration} ms`);
                     scheduleClick(timeValue, lowestDuration);
                 }
             });
@@ -78,7 +83,7 @@
 
     // Modified function to include an additional delay based on connection test
     function scheduleClick(timeValue, connectionDelay) {
-        console.log('Scheduling click for time:', timeValue, 'with additional delay:', connectionDelay, 'ms');
+        log('Scheduling click for time:', timeValue, 'with additional delay:', connectionDelay, 'ms');
 
         const [time, modifier] = timeValue.split(' ');
         let [hours, minutes] = time.split(':');
@@ -92,7 +97,7 @@
             hours = 0;
         }
 
-        console.log(`Converted time: ${hours}:${minutes} (24-hour format)`);
+        log(`Converted time: ${hours}:${minutes} (24-hour format)`);
 
         const now = new Date();
         const targetTime = new Date(now.getFullYear(), now.getMonth(), now.getDate(), hours, minutes, 0);
@@ -101,34 +106,34 @@
         // Adjust delay by subtracting the lowest connection delay
         delay -= connectionDelay;
 
-        console.log(`Adjusted delay until click: ${delay} milliseconds`);
+        log(`Adjusted delay until click: ${delay} milliseconds`);
 
         if (delay > 0) {
             setTimeout(function() {
-                console.log('Attempting to click the Apply button...');
+                log('Attempting to click the Apply button...');
                 const xpath = "//button[contains(text(), 'Apply')]";
                 const applyButton = document.evaluate(xpath, document, null, XPathResult.FIRST_ORDERED_NODE_TYPE, null).singleNodeValue;
                 if (applyButton) {
                     applyButton.click();
-                    console.log('Apply button clicked successfully.');
+                    log('Apply button clicked successfully.');
                 } else {
-                    console.log('Apply button not found.');
+                    log('Apply button not found.');
                 }
             }, delay);
         } else {
-            console.log('The specified time has already passed. Please set a future time.');
+            log('The specified time has already passed. Please set a future time.');
         }
     }
 
 
     function documentReady() {
         if (document.readyState === 'complete') {
-            console.log('Document is already fully loaded. Initializing script...');
+            log('Document is already fully loaded. Initializing script...');
             addTimeSettingElements();
         } else {
-            console.log('Waiting for the document to fully load...');
+            log('Waiting for the document to fully load...');
             window.addEventListener('load', function() {
-                console.log('Page loaded. Initializing script...');
+                log('Page loaded. Initializing script...');
                 addTimeSettingElements();
             }, false);
         }

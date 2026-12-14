@@ -18,16 +18,21 @@
 (function() {
     'use strict';
 
+    // Log with an ISO 8601 timestamp so script events line up with page logs.
+    function log(message) {
+        console.debug(`[${new Date().toISOString()}][Google] ${message}`);
+    }
+
     const cssURL = 'https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/google/build/stylesheets/google.css';
 
-    console.debug('start: add CSS');
+    log('start: add CSS');
 
     GM_xmlhttpRequest({
         method: "GET",
         url: cssURL,
         onload: function(response) {
             GM_addStyle(response.responseText);
-            console.debug('done: add CSS');
+            log('done: add CSS');
         }
     });
 })();

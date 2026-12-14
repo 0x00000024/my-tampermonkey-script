@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Vocabulary.com Enhancements
 // @namespace    http://tampermonkey.net/
-// @version      1.0.2
+// @version      1.0.3
 // @description  Enhance vocabulary.com with custom styles
 // @author       Ethan Yu
 // @match        *://*.vocabulary.com/*
@@ -17,16 +17,21 @@
     'use strict';
 
     // Update the CSS URL if necessary to point to a stylesheet applicable for vocabulary.com
+    // Log with an ISO 8601 timestamp so script events line up with page logs.
+    function log(message) {
+        console.debug(`[${new Date().toISOString()}][Vocabulary.com] ${message}`);
+    }
+
     const cssURL = 'https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/vocabulary.com/build/stylesheets/vocabulary.com.css';
 
-    console.debug('start: add CSS');
+    log('start: add CSS');
 
     GM_xmlhttpRequest({
         method: "GET",
         url: cssURL,
         onload: function (response) {
             GM_addStyle(response.responseText);
-            console.debug('done: add CSS');
+            log('done: add CSS');
         }
     });
 })();

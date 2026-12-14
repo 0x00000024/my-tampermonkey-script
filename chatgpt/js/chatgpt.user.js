@@ -35,7 +35,7 @@
   // console.log gets wrapped by page code after startup; bind it at document-start so logs go straight to DevTools.
   const nativeLog = console.log.bind(console);
   function log(...args) {
-    nativeLog('[ChatGPT Auto-Run]', ...args);
+    nativeLog(`[${new Date().toISOString()}][ChatGPT Auto-Run]`, ...args);
   }
 
   function readQuery() {

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Dict.cn
 // @namespace    http://tampermonkey.net/
-// @version      1.0.2
+// @version      1.0.3
 // @description  try to take over the world!
 // @author       Ethan Yu
 // @match      *://*.dict.cn/*
@@ -16,16 +16,21 @@
 (function () {
     'use strict';
 
+    // Log with an ISO 8601 timestamp so script events line up with page logs.
+    function log(message) {
+        console.debug(`[${new Date().toISOString()}][Dict.cn] ${message}`);
+    }
+
     const cssURL = 'https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/dict.cn/build/stylesheets/dict.cn.css';
 
-    console.debug('start: add CSS');
+    log('start: add CSS');
 
     GM_xmlhttpRequest({
         method: "GET",
         url: cssURL,
         onload: function (response) {
             GM_addStyle(response.responseText);
-            console.debug('done: add CSS');
+            log('done: add CSS');
         }
     });
 })();

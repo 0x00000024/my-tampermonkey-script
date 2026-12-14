@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         LinkedIn Jobs - Auto hide agencies & go next
 // @namespace    http://tampermonkey.net/
-// @version      0.3.1
+// @version      0.3.2
 // @description  Auto-hide recruiting agency jobs on LinkedIn search and jump to next page when none left
 // @author       You
 // @match        https://www.linkedin.com/jobs/search/*
@@ -37,7 +37,7 @@
 
     const DEBUG = false;
     function log(...args) {
-        if (DEBUG) console.log('[LI-Auto]', ...args);
+        if (DEBUG) console.log(`[${new Date().toISOString()}][LI-Auto]`, ...args);
     }
 
     // --------------------------------------------------
@@ -169,7 +169,7 @@
             log('No next button found; navigating to', url.toString());
             window.location.href = url.toString();
         } catch (e) {
-            console.error('[LI-Auto] Failed to navigate to next page', e);
+            console.error(`[${new Date().toISOString()}][LI-Auto] Failed to navigate to next page`, e);
         }
     }
 
