@@ -1,31 +1,43 @@
 // ==UserScript==
 // @name         Dict.cn
 // @namespace    http://tampermonkey.net/
-// @version      1.0.2
+// @version      1.0.3
 // @description  try to take over the world!
 // @author       Ethan Yu
 // @match      *://*.dict.cn/*
 // @icon         https://www.google.com/s2/favicons?domain=dict.cn
 // @grant        GM_xmlhttpRequest
 // @grant        GM_addStyle
+// @connect      raw.githubusercontent.com
 // @run-at       document-start
 // @updateURL    https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/dict.cn/js/dict.cn.user.js
 // @downloadURL  https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/dict.cn/js/dict.cn.user.js
 // ==/UserScript==
 
-(function () {
-    'use strict';
+(() => {
+  'use strict';
 
-    const cssURL = 'https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/dict.cn/build/stylesheets/dict.cn.css';
+  const SCRIPT_NAME = 'Dict.cn';
+  // Fetched from main on every page load, so a CSS fix reaches every install
+  // without a script update.
+  const CSS_URL =
+      'https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/dict.cn/build/stylesheets/dict.cn.css';
 
-    console.debug('start: add CSS');
+  /**
+   * Logs a message with an ISO 8601 timestamp and the script name.
+   * @param {string} message
+   */
+  function log(message) {
+    console.debug(`[${new Date().toISOString()}][${SCRIPT_NAME}] ${message}`);
+  }
 
-    GM_xmlhttpRequest({
-        method: "GET",
-        url: cssURL,
-        onload: function (response) {
-            GM_addStyle(response.responseText);
-            console.debug('done: add CSS');
-        }
-    });
+  log('start: add CSS');
+  GM_xmlhttpRequest({
+    method: 'GET',
+    url: CSS_URL,
+    onload: (response) => {
+      GM_addStyle(response.responseText);
+      log('done: add CSS');
+    },
+  });
 })();
