@@ -1,0 +1,32 @@
+// Google results page: keep the whole page centred on wide screens.
+//
+// Google lays out the header (#searchform), the tab bar and the results (#rcnt)
+// on one shared grid, `.YNk70c`: a gutter, 20 content columns, a gutter.
+// Up to 1659px both gutters are `1fr`, so the page is already centred.
+// From 1660px Google caps the left gutter at 260px and gives the right gutter
+// all the spare width, so everything sticks to the left. Making the two
+// gutters equal again centres the header, tabs, results and side panel together.
+//
+// Layouts that use the right gutter for something (the wide image/video
+// viewer, `[data-wide-viewer="1"]`) and the narrow layout `.P4Yedd` are left alone.
+
+$gutter: minmax(0px, 1fr);
+
+@media (min-width: 1660px) {
+  .srp:not(.P4Yedd):not(.WlnT9c):not([data-wide-viewer="1"]) .YNk70c {
+    grid-template-columns: $gutter repeat(20, 36px) $gutter !important;
+  }
+}
+
+// AI Mode / answer layout with an artifact panel (Google pins it left from 1772px).
+@media (min-width: 1772px) {
+  .srp:not(.P4Yedd).WlnT9c:not([data-wide-viewer="1"])[data-artifact-layout="default"] .YNk70c {
+    grid-template-columns: $gutter repeat(13, 36px) repeat(7, 52px) $gutter !important;
+  }
+}
+
+@media (min-width: 2108px) {
+  .srp:not(.P4Yedd).WlnT9c:not([data-wide-viewer="1"]):not([data-artifact-layout="default"]) .YNk70c {
+    grid-template-columns: $gutter repeat(13, 36px) repeat(7, 100px) $gutter !important;
+  }
+}

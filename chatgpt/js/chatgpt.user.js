@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Auto-Run from ?q=
 // @namespace    http://tampermonkey.net/
-// @version      1.1.0
+// @version      1.2.0
 // @description  Auto-fill and auto-send ChatGPT prompt when URL has ?q= or ?prompt=
 // @author       you
 // @match        https://chatgpt.com/*
@@ -17,6 +17,11 @@
 // contenteditable <div> rather than a <textarea>. Read the query at
 // document-start (falling back to the original navigation URL), and target the
 // contenteditable composer and its form's submit button.
+//
+// 1.2: Logged out, ChatGPT shows a plain <textarea id="mobile-composer-prompt">
+// instead of the ProseMirror editor, so the script never found a composer.
+// Also stop once ChatGPT has sent the prompt itself (it does that for ?q= when
+// logged out), so the prompt is never typed and sent a second time.
 
 (function () {
   'use strict';
@@ -67,6 +72,8 @@
       document.querySelector('div.ProseMirror[contenteditable="true"]') ||
       document.querySelector('form [contenteditable="true"][role="textbox"]') ||
       document.querySelector('textarea#prompt-textarea') ||
+      document.querySelector('textarea#mobile-composer-prompt') ||
+      document.querySelector('form textarea[name="prompt"]') ||
       document.querySelector('textarea[data-testid="chat-input"]')
     );
   }
@@ -82,6 +89,15 @@
       form.querySelector("button[data-testid='send-button']") ||
       form.querySelector("button[type='submit']") ||
       form.querySelector("button[aria-label='Send'], button[aria-label='Send prompt'], button[aria-label*='보내기']")
+    );
+  }
+
+  // True once a prompt has gone out: a user message is on screen, or ChatGPT
+  // moved to a conversation URL (/c/<id>, or /uc/<id> when logged out).
+  function alreadySent() {
+    return (
+      !!document.querySelector('[data-message-author-role="user"]') ||
+      /^\/(c|uc)\//.test(window.location.pathname)
     );
   }
 
@@ -123,6 +139,10 @@
     if (current !== norm(query)) {
       if (clicks > 0 && !current) {
         log('Composer cleared after send — done.');
+        return;
+      }
+      if (alreadySent()) {
+        log('ChatGPT already sent the prompt itself — done.');
         return;
       }
       if (!current && Date.now() - composerSeenAt < PREFILL_GRACE) {
