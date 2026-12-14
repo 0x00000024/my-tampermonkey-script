@@ -14,25 +14,30 @@
 // @downloadURL  https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/vocabulary.com/js/vocabulary.com.user.js
 // ==/UserScript==
 
-(function () {
-    'use strict';
+(() => {
+  'use strict';
 
-    // Update the CSS URL if necessary to point to a stylesheet applicable for vocabulary.com
-    // Log with an ISO 8601 timestamp so script events line up with page logs.
-    function log(message) {
-        console.debug(`[${new Date().toISOString()}][Vocabulary.com] ${message}`);
-    }
+  const SCRIPT_NAME = 'Vocabulary.com';
+  // Fetched from main on every page load, so a CSS fix reaches every install
+  // without a script update.
+  const CSS_URL =
+      'https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/vocabulary.com/build/stylesheets/vocabulary.com.css';
 
-    const cssURL = 'https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/vocabulary.com/build/stylesheets/vocabulary.com.css';
+  /**
+   * Logs a message with an ISO 8601 timestamp and the script name.
+   * @param {string} message
+   */
+  function log(message) {
+    console.debug(`[${new Date().toISOString()}][${SCRIPT_NAME}] ${message}`);
+  }
 
-    log('start: add CSS');
-
-    GM_xmlhttpRequest({
-        method: "GET",
-        url: cssURL,
-        onload: function (response) {
-            GM_addStyle(response.responseText);
-            log('done: add CSS');
-        }
-    });
+  log('start: add CSS');
+  GM_xmlhttpRequest({
+    method: 'GET',
+    url: CSS_URL,
+    onload: (response) => {
+      GM_addStyle(response.responseText);
+      log('done: add CSS');
+    },
+  });
 })();
