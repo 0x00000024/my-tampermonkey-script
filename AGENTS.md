@@ -13,6 +13,7 @@ Tampermonkey userscripts, one folder per site:
   js/<site>.js           # legacy copy, kept only for old installs
   scss/                  # stylesheet source, if the script injects CSS
   build/stylesheets/     # compiled CSS fetched by the script at runtime
+tests/<site>/            # node:test + jsdom tests for that site's script
 ```
 
 Sites: `google`, `dict.cn`, `vocabulary.com`, `chatgpt`, `linkedin`,
@@ -43,7 +44,8 @@ Sites: `google`, `dict.cn`, `vocabulary.com`, `chatgpt`, `linkedin`,
 
 ## Build
 
-Yarn 1 is the package manager (`yarn.lock`); `sass` is the only dependency.
+Yarn 1 is the package manager (`yarn.lock`); `sass` and `jsdom` are the only
+(dev) dependencies.
 
 ```bash
 yarn install
@@ -54,11 +56,19 @@ Add a new stylesheet to the `build:css` script in `package.json`.
 
 ## Validate
 
-There is no test framework. Before committing:
+Before committing, run both (CI runs the same two commands):
 
 ```bash
 yarn verify       # node --check on every *.user.js
+yarn test         # node:test + jsdom suite in tests/
 ```
+
+Tests live in `tests/<site>/<site>.user.test.js`. They load the real
+`.user.js` through `tests/helpers/userscript-harness.js` (jsdom page, fake
+`GM_*`, fake clock, fakes for layout/execCommand/innerText that jsdom lacks);
+never copy script code into a test. Every function in a script needs a test
+for its normal path and its edge or failure path. `tests/metadata.test.js`
+checks versions, update URLs and `@connect` for every script.
 
 Then load the changed script on its real site (Tampermonkey, or inject it
 with Playwright at its `@run-at` time) and check the behaviour it promises.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         ChatGPT Auto-Run from ?q=
 // @namespace    http://tampermonkey.net/
-// @version      1.2.0
+// @version      2.0.0
 // @description  Auto-fill and auto-send ChatGPT prompt when URL has ?q= or ?prompt=
 // @author       you
 // @match        https://chatgpt.com/*

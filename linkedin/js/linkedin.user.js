@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         LinkedIn Jobs - Auto hide agencies & go next
 // @namespace    http://tampermonkey.net/
-// @version      0.3.2
+// @version      2.0.0
 // @description  Auto-hide recruiting agency jobs on LinkedIn search and jump to next page when none left
 // @author       You
 // @match        https://www.linkedin.com/jobs/search/*
+// @match        https://www.linkedin.com/jobs/search-results/*
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/linkedin/js/linkedin.user.js
@@ -42,6 +43,17 @@
     'a.job-card-container__link',
   ];
 
+  /**
+   * Selectors for the job title, most specific first; the bare `p` is the
+   * first paragraph of a /jobs/search-results/ card.
+   */
+  const TITLE_SELECTORS = [
+    'h3',
+    '.base-search-card__title',
+    '.job-card-list__title',
+    'p',
+  ];
+
   /** LinkedIn's own dismiss/hide buttons, tried after the primary one. */
   const DISMISS_SELECTORS = [
     'button[aria-label*="Dismiss"]',
@@ -53,16 +65,22 @@
     'div[aria-label*="Hide"]',
   ];
 
-  /** Job-card containers across LinkedIn's logged-in and guest layouts. */
+  /**
+   * Job-card containers across LinkedIn's layouts. The /jobs/search-results/
+   * page (2026) has generated class names, so its cards are found by their
+   * component key instead.
+   */
   const JOB_CARD_SELECTORS = [
+    '[role="button"][componentkey^="job-card-component-ref-"]',
     'li[data-occludable-job-id]',
     '.jobs-search-results__list-item',
     '.job-card-container',
     '.base-card',
   ];
 
-  /** "Next page" buttons, in English and Korean. */
+  /** "Next page" buttons, newest layout first, in English and Korean. */
   const NEXT_PAGE_SELECTORS = [
+    'button[data-testid="pagination-controls-next-button-visible"]',
     'button[aria-label*="Next"]',
     'button[aria-label*="다음"]',
     '.artdeco-pagination__button--next',
@@ -78,11 +96,19 @@
   let processTimer = null;
 
   /**
-   * Logs debug output with an ISO 8601 timestamp when DEBUG is on.
+   * Logs a lifecycle event with an ISO 8601 timestamp.
    * @param {...*} args Values to log.
    */
   function log(...args) {
-    if (DEBUG) console.log(`[${new Date().toISOString()}][LI-Auto]`, ...args);
+    console.log(`[${new Date().toISOString()}][LI-Auto]`, ...args);
+  }
+
+  /**
+   * Logs per-card detail, only when DEBUG is on.
+   * @param {...*} args Values to log.
+   */
+  function debug(...args) {
+    if (DEBUG) log(...args);
   }
 
   /**
@@ -96,30 +122,52 @@
   }
 
   /**
+   * Finds the company name on a job card. The /jobs/search-results/ layout has
+   * no class names to go by: its first paragraph is the title and the second
+   * is the company.
+   * @param {!Element} card
+   * @return {string} The company name, or '' when none is found.
+   */
+  function findCompanyName(card) {
+    for (const selector of COMPANY_SELECTORS) {
+      const element = card.querySelector(selector);
+      if (element && element.textContent.trim()) {
+        return element.textContent.trim();
+      }
+    }
+    const paragraphs = card.querySelectorAll('p');
+    return paragraphs.length >= 2 ? paragraphs[1].textContent.trim() : '';
+  }
+
+  /**
+   * Finds the job title on a job card.
+   * @param {!Element} card
+   * @return {string} The title, or '' when none is found.
+   */
+  function findJobTitle(card) {
+    for (const selector of TITLE_SELECTORS) {
+      const element = card.querySelector(selector);
+      if (element && element.textContent.trim()) {
+        return element.textContent.trim();
+      }
+    }
+    return '';
+  }
+
+  /**
    * Decides whether a job card is from a recruiting agency, by company name
    * first and job title as a fallback.
    * @param {!Element} card
    * @return {boolean}
    */
   function isAgencyJob(card) {
-    let companyText = '';
-    for (const selector of COMPANY_SELECTORS) {
-      const element = card.querySelector(selector);
-      if (element && element.textContent.trim()) {
-        companyText = element.textContent.trim();
-        break;
-      }
-    }
-
+    const companyText = findCompanyName(card);
     if (companyText) {
-      log('Company:', companyText);
+      debug('Company:', companyText);
       if (textLooksAgency(companyText)) return true;
     }
-
     // Some agencies and platforms only show up in the job title.
-    const title = card.querySelector(
-        'h3, .base-search-card__title, .job-card-list__title');
-    return Boolean(title && textLooksAgency(title.textContent.trim()));
+    return textLooksAgency(findJobTitle(card));
   }
 
   /**
@@ -132,7 +180,7 @@
     const primaryDismiss = card.querySelector(
         'button.job-card-container__action[aria-label^="Dismiss"]');
     if (primaryDismiss) {
-      log('Clicking primary dismiss button (job-card-container__action).');
+      debug('Clicking primary dismiss button (job-card-container__action).');
       primaryDismiss.click();
       return true;
     }
@@ -140,13 +188,13 @@
     for (const selector of DISMISS_SELECTORS) {
       const button = card.querySelector(selector);
       if (button) {
-        log('Clicking alt cancel/dismiss button:', selector, button);
+        debug('Clicking alt cancel/dismiss button:', selector);
         button.click();
         return true;
       }
     }
 
-    log('No cancel button found; hiding card visually.');
+    debug('No cancel button found; hiding card visually.');
     card.style.display = 'none';
     return false;
   }
@@ -168,11 +216,10 @@
     if (Date.now() - lastNextPageAt < NEXT_PAGE_COOLDOWN_MS) return;
     lastNextPageAt = Date.now();
 
-    log('Trying to go to next page...');
     for (const selector of NEXT_PAGE_SELECTORS) {
       const button = document.querySelector(selector);
       if (button && !button.disabled) {
-        log('Clicking next button via selector:', selector);
+        log('No jobs left on this page; clicking Next:', selector);
         button.click();
         return;
       }
@@ -199,11 +246,12 @@
   function processJobs() {
     const cards = getVisibleJobCards();
     if (!cards.length) {
-      log('No job cards found yet.');
+      debug('No job cards found yet.');
       return;
     }
 
     let kept = 0;
+    let removed = 0;
     for (const card of cards) {
       if (card.dataset.liAutoProcessed === '1') {
         if (card.dataset.liAutoKept === '1') kept++;
@@ -211,20 +259,22 @@
       }
       card.dataset.liAutoProcessed = '1';
       if (isAgencyJob(card)) {
-        log('Agency/platform job detected, removing.');
+        debug('Agency/platform job detected, removing.');
         clickCancelButton(card);
         card.dataset.liAutoKept = '0';
+        removed++;
       } else {
-        log('Keeping non-agency job.');
+        debug('Keeping non-agency job.');
         card.dataset.liAutoKept = '1';
         kept++;
       }
     }
 
-    log('Jobs kept on this page:', kept);
+    if (removed) log(`Removed ${removed} agency job(s); kept ${kept}.`);
     if (kept === 0) goToNextPage();
   }
 
+  log('Started on', window.location.pathname);
   setTimeout(processJobs, FIRST_RUN_DELAY_MS);
 
   // Re-run when LinkedIn loads more jobs or changes page.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Input Fields Addition for Time Setting
 // @namespace    http://tampermonkey.net/
-// @version      1.1.0
+// @version      2.0.0
 // @description  Adds input fields for time setting and a reserved use without scheduling an action.
 // @author       Ethan Yu
 // @include      file:///Users/ethan/Downloads/1.html

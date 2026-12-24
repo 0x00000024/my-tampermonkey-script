@@ -18,6 +18,11 @@ agencies out of LinkedIn job searches, and time a click on a local page.
 
 ## News
 
+- 2026-12-24: All six scripts are version 2.0.0. The LinkedIn script works
+  again on LinkedIn's new `/jobs/search-results/` page (new card, Dismiss and
+  Next selectors) and logs what it removes. The stylesheet scripts warn when
+  their CSS can't be fetched. A jsdom test suite (`yarn test`) covers every
+  script and runs in GitHub Actions on every push.
 - 2026-12-14: Time setting 1.1.0 rejects times without AM/PM instead of
   failing silently, and still schedules the click when every latency test
   fails.
@@ -50,7 +55,7 @@ for new script versions.
 | dict.cn | `*.dict.cn/*` | Centres the dictionary content and removes the main column's left border |
 | Vocabulary.com | `*.vocabulary.com/*` | Centres definition columns; part-of-speech icons can't be selected |
 | ChatGPT | `chatgpt.com`, `chat.openai.com` | Fills in and sends the prompt from `?q=` or `?prompt=` |
-| LinkedIn | `linkedin.com/jobs/search/*` | Hides recruiting-agency jobs; moves to the next page when none are left |
+| LinkedIn | `linkedin.com/jobs/search/*`, `linkedin.com/jobs/search-results/*` | Hides recruiting-agency jobs; moves to the next page when none are left |
 | Time setting | `file:///Users/ethan/Downloads/1.html` | Adds a time box that clicks "Apply" at the set minute, minus measured latency |
 
 ## Installation
@@ -102,10 +107,16 @@ the same way.
 Requires Node.js and Yarn 1 (`corepack enable` provides it).
 
 ```bash
-yarn install          # installs sass (the only dependency)
+yarn install          # installs sass and jsdom (dev dependencies)
 yarn build:css        # rebuilds every build/stylesheets/*.css from scss/
 yarn verify           # checks that every *.user.js parses
+yarn test             # runs every script in jsdom against fixture pages
 ```
+
+`yarn test` loads each real `.user.js` into a jsdom page with fake
+Tampermonkey functions, timers and network (`tests/helpers/`), so scheduled
+clicks and polling run instantly. GitHub Actions runs `yarn verify` and
+`yarn test` on every push and pull request (`.github/workflows/test.yml`).
 
 Edit stylesheets in `<site>/scss/` and rebuild; never edit the built CSS.
 
@@ -139,7 +150,10 @@ commit. [AGENTS.md](AGENTS.md) has the full project rules.
 my-tampermonkey-script/
   README.md          this file
   AGENTS.md          project rules for coding agents
-  package.json       yarn scripts: build:css, verify (sass is the only dependency)
+  package.json       yarn scripts: build:css, verify, test
+  .github/workflows/ CI: verify and test on every push
+  tests/             node:test + jsdom tests, one folder per site
+    helpers/         userscript harness and shared stylesheet-script tests
   assets/            README teaser and screenshots
   google/            Google results layout (js/, scss/, build/stylesheets/)
   dict.cn/           dict.cn layout (js/, scss/, build/stylesheets/)

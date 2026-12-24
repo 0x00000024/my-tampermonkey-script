@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Vocabulary.com Enhancements
 // @namespace    http://tampermonkey.net/
-// @version      1.0.3
+// @version      2.0.0
 // @description  Enhance vocabulary.com with custom styles
 // @author       Ethan Yu
 // @match        *://*.vocabulary.com/*
@@ -26,9 +26,10 @@
   /**
    * Logs a message with an ISO 8601 timestamp and the script name.
    * @param {string} message
+   * @param {string=} level Console method: 'debug' (default) or 'warn'.
    */
-  function log(message) {
-    console.debug(`[${new Date().toISOString()}][${SCRIPT_NAME}] ${message}`);
+  function log(message, level = 'debug') {
+    console[level](`[${new Date().toISOString()}][${SCRIPT_NAME}] ${message}`);
   }
 
   log('start: add CSS');
@@ -36,8 +37,13 @@
     method: 'GET',
     url: CSS_URL,
     onload: (response) => {
+      if (response.status !== 200) {
+        log(`failed: HTTP ${response.status} for ${CSS_URL}`, 'warn');
+        return;
+      }
       GM_addStyle(response.responseText);
       log('done: add CSS');
     },
+    onerror: () => log(`failed: could not fetch ${CSS_URL}`, 'warn'),
   });
 })();
