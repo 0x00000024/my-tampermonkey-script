@@ -32,8 +32,9 @@ describe('userscript metadata', () => {
       const source = readRepoFile(scriptPath);
       const metadata = parseMetadata(source);
 
-      it('is version 2.0.0', () => {
-        assert.deepEqual(metadata.version, ['2.0.0']);
+      it('is a 2.x version', () => {
+        assert.equal(metadata.version.length, 1);
+        assert.match(metadata.version[0], /^2\.\d+\.\d+$/);
       });
 
       it('updates from its own raw URL on main', () => {

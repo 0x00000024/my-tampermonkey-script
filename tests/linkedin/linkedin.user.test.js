@@ -80,12 +80,31 @@ async function run(html, url = SEARCH_RESULTS_URL) {
 }
 
 describe('LinkedIn jobs userscript', () => {
-  it('runs on both the old and the new job-search pages', () => {
+  it('runs on every LinkedIn page so in-app navigation is covered', () => {
     const metadata = parseMetadata(readRepoFile(SCRIPT));
-    assert.deepEqual(metadata.match, [
-      'https://www.linkedin.com/jobs/search/*',
-      'https://www.linkedin.com/jobs/search-results/*',
-    ]);
+    assert.deepEqual(metadata.match, ['https://www.linkedin.com/*']);
+  });
+
+  it('leaves job cards alone outside job search', async () => {
+    const {clock, clicks} = await run(resultsPage(
+        resultsCard('1', 'Engineer', 'Acme Recruiting')),
+    'https://www.linkedin.com/feed/');
+    await clock.advance(FIRST_RUN_MS);
+    assert.deepEqual(clicks, []);
+  });
+
+  it('starts filtering after LinkedIn navigates to job search', async () => {
+    const {window, clock, clicks} = await run(resultsPage(''),
+        'https://www.linkedin.com/jobs/search/?keywords=vision');
+    await clock.advance(FIRST_RUN_MS);
+    window.history.replaceState({}, '',
+        '/jobs/search-results/?keywords=vision');
+    window.document.getElementById('list').insertAdjacentHTML('beforeend',
+        resultsCard('1', 'Engineer', 'Acme Recruiting') +
+        resultsCard('2', 'Research Scientist', 'Mineflow'));
+    await flushMicrotasks();
+    await clock.advance(DEBOUNCE_MS);
+    assert.deepEqual(clicks, ['Dismiss Engineer job']);
   });
 
   it('dismisses agency jobs on the search-results page and keeps others',

@@ -1,11 +1,10 @@
 // ==UserScript==
 // @name         LinkedIn Jobs - Auto hide agencies & go next
 // @namespace    http://tampermonkey.net/
-// @version      2.0.0
+// @version      2.0.1
 // @description  Auto-hide recruiting agency jobs on LinkedIn search and jump to next page when none left
 // @author       You
-// @match        https://www.linkedin.com/jobs/search/*
-// @match        https://www.linkedin.com/jobs/search-results/*
+// @match        https://www.linkedin.com/*
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/linkedin/js/linkedin.user.js
@@ -86,6 +85,13 @@
     '.artdeco-pagination__button--next',
     '.artdeco-pagination__button--next button',
   ];
+
+  /**
+   * Job-search pages. LinkedIn rewrites /jobs/search/ to /jobs/search-results/
+   * and moves between pages without reloading, so the script runs on every
+   * LinkedIn page and only acts on these paths.
+   */
+  const JOB_SEARCH_PATH = /^\/jobs\/search(-results)?\//;
 
   const FIRST_RUN_DELAY_MS = 2000;
   const MUTATION_DEBOUNCE_MS = 800;
@@ -244,6 +250,7 @@
    * the next page when every card on this page was an agency job.
    */
   function processJobs() {
+    if (!JOB_SEARCH_PATH.test(window.location.pathname)) return;
     const cards = getVisibleJobCards();
     if (!cards.length) {
       debug('No job cards found yet.');
