@@ -18,6 +18,9 @@ agencies out of LinkedIn job searches, and time a click on a local page.
 
 ## News
 
+- 2026-12-24: LinkedIn 2.0.1 also works when you reach job search from
+  inside LinkedIn or through the old `/jobs/search/` link: it now loads on
+  every LinkedIn page and only acts on job-search pages.
 - 2026-12-24: All six scripts are version 2.0.0. The LinkedIn script works
   again on LinkedIn's new `/jobs/search-results/` page (new card, Dismiss and
   Next selectors) and logs what it removes. The stylesheet scripts warn when
@@ -55,7 +58,7 @@ for new script versions.
 | dict.cn | `*.dict.cn/*` | Centres the dictionary content and removes the main column's left border |
 | Vocabulary.com | `*.vocabulary.com/*` | Centres definition columns; part-of-speech icons can't be selected |
 | ChatGPT | `chatgpt.com`, `chat.openai.com` | Fills in and sends the prompt from `?q=` or `?prompt=` |
-| LinkedIn | `linkedin.com/jobs/search/*`, `linkedin.com/jobs/search-results/*` | Hides recruiting-agency jobs; moves to the next page when none are left |
+| LinkedIn | `linkedin.com/*` (acts only on `/jobs/search/` and `/jobs/search-results/`) | Hides recruiting-agency jobs; moves to the next page when none are left |
 | Time setting | `file:///Users/ethan/Downloads/1.html` | Adds a time box that clicks "Apply" at the set minute, minus measured latency |
 
 ## Installation
