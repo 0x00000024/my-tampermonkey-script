@@ -1,5 +1,13 @@
 {
-  "dependencies": {
-    "esbuild": "^0.12.1"
+  "name": "my-tampermonkey-script",
+  "private": true,
+  "scripts": {
+    "build:css": "sass google/scss/google.scss:google/build/stylesheets/google.css dict.cn/scss/dict.cn.scss:dict.cn/build/stylesheets/dict.cn.css vocabulary.com/scss/vocabulary.com.scss:vocabulary.com/build/stylesheets/vocabulary.com.css",
+    "verify": "for f in */js/*.user.js; do node --check \"$f\" || exit 1; done && echo \"all userscripts parse\"",
+    "test": "node --test \"tests/**/*.test.js\""
+  },
+  "devDependencies": {
+    "jsdom": "25.0.1",
+    "sass": "1.77.8"
   }
 }

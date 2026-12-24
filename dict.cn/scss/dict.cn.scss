@@ -1,11 +1,13 @@
+// dict.cn now pins its header absolutely (about 176px tall) and pads #content
+// by 180px to clear it. Keep the site's own top padding and the main column's
+// left margin: overriding them slid the white main column over the header and
+// the left-hand menu.
 #content {
   display: flex;
   justify-content: center;
-  padding-top: 100px;
 
   .main {
     border-left: unset;
-    margin-left: unset;
     padding-left: unset;
   }
 }
