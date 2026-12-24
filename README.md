@@ -18,9 +18,10 @@ agencies out of LinkedIn job searches, and time a click on a local page.
 
 ## News
 
-- 2026-12-24: LinkedIn 2.0.1 also works when you reach job search from
-  inside LinkedIn or through the old `/jobs/search/` link: it now loads on
-  every LinkedIn page and only acts on job-search pages.
+- 2026-12-24: LinkedIn 2.0.2 also works when you reach job search from
+  inside LinkedIn or through the old `/jobs/search/` link: it loads on every
+  LinkedIn page (top frame only) and acts on `/jobs/search-results` with or
+  without a trailing slash.
 - 2026-12-24: All six scripts are version 2.0.0. The LinkedIn script works
   again on LinkedIn's new `/jobs/search-results/` page (new card, Dismiss and
   Next selectors) and logs what it removes. The stylesheet scripts warn when

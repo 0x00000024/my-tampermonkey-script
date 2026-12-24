@@ -83,6 +83,24 @@ describe('LinkedIn jobs userscript', () => {
   it('runs on every LinkedIn page so in-app navigation is covered', () => {
     const metadata = parseMetadata(readRepoFile(SCRIPT));
     assert.deepEqual(metadata.match, ['https://www.linkedin.com/*']);
+    assert.deepEqual(metadata.noframes, ['']);
+  });
+
+  it('treats /jobs/search-results without a slash as job search',
+      async () => {
+        const {clock, clicks} = await run(resultsPage(
+            resultsCard('1', 'Engineer', 'Acme Recruiting')),
+        'https://www.linkedin.com/jobs/search-results?keywords=vision');
+        await clock.advance(FIRST_RUN_MS);
+        assert.ok(clicks.includes('Dismiss Engineer job'));
+      });
+
+  it('does not mistake other /jobs/ pages for job search', async () => {
+    const {clock, clicks} = await run(resultsPage(
+        resultsCard('1', 'Engineer', 'Acme Recruiting')),
+    'https://www.linkedin.com/jobs/searches-saved/');
+    await clock.advance(FIRST_RUN_MS);
+    assert.deepEqual(clicks, []);
   });
 
   it('leaves job cards alone outside job search', async () => {
@@ -97,8 +115,9 @@ describe('LinkedIn jobs userscript', () => {
     const {window, clock, clicks} = await run(resultsPage(''),
         'https://www.linkedin.com/jobs/search/?keywords=vision');
     await clock.advance(FIRST_RUN_MS);
+    // LinkedIn's rewrite drops the trailing slash.
     window.history.replaceState({}, '',
-        '/jobs/search-results/?keywords=vision');
+        '/jobs/search-results?keywords=vision');
     window.document.getElementById('list').insertAdjacentHTML('beforeend',
         resultsCard('1', 'Engineer', 'Acme Recruiting') +
         resultsCard('2', 'Research Scientist', 'Mineflow'));

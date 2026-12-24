@@ -1,10 +1,11 @@
 // ==UserScript==
 // @name         LinkedIn Jobs - Auto hide agencies & go next
 // @namespace    http://tampermonkey.net/
-// @version      2.0.1
+// @version      2.0.2
 // @description  Auto-hide recruiting agency jobs on LinkedIn search and jump to next page when none left
 // @author       You
 // @match        https://www.linkedin.com/*
+// @noframes
 // @run-at       document-idle
 // @grant        none
 // @updateURL    https://raw.githubusercontent.com/0x00000024/my-tampermonkey-script/main/linkedin/js/linkedin.user.js
@@ -87,11 +88,11 @@
   ];
 
   /**
-   * Job-search pages. LinkedIn rewrites /jobs/search/ to /jobs/search-results/
-   * and moves between pages without reloading, so the script runs on every
-   * LinkedIn page and only acts on these paths.
+   * Job-search pages. LinkedIn rewrites /jobs/search/ to /jobs/search-results
+   * (no trailing slash) and moves between pages without reloading, so the
+   * script runs on every LinkedIn page and only acts on these paths.
    */
-  const JOB_SEARCH_PATH = /^\/jobs\/search(-results)?\//;
+  const JOB_SEARCH_PATH = /^\/jobs\/search(-results)?(\/|$)/;
 
   const FIRST_RUN_DELAY_MS = 2000;
   const MUTATION_DEBOUNCE_MS = 800;
